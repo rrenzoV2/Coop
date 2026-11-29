@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12356b">
+<title>Claudinho, o Copiloto</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{color-scheme:light;--bg:#e3e7ec;--sf:#fff;--ink:#14202b;--ink2:#3a4856;--mu:#5d6b79;--ln:#d8dfe6;--br:#12356b;--ok:#16794a;--am:#9a5b00;--tl:#0e7490;--or:#e8820c;--bb:#8ecdf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:500;background:var(--sf);border-bottom:1px solid var(--ln);padding:10px 14px}
+.hl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:17px;margin:0;font-weight:800;letter-spacing:.4px;text-transform:uppercase}h2{margin:0 0 6px;font-size:18px}
+#falta{margin-top:4px;color:var(--mu);font-size:14px}#falta b{color:var(--ink);font-size:24px;font-weight:750;margin-right:2px}
+.bar{height:5px;border-radius:3px;background:var(--ln);margin:8px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.seg{display:flex;background:var(--bg);border-radius:11px;padding:3px}.seg button{flex:1;border:0;background:none;color:var(--mu);padding:9px;border-radius:9px;font:inherit;font-weight:650}
+.seg button.sel{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+main{padding:12px 14px 34px;max-width:640px;margin:0 auto}
+label{display:block;font-size:13px;color:var(--mu);margin:12px 0 3px}
+input{width:100%;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--ink);font:inherit}
+.b{font:inherit;font-weight:650;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
+.b.pri{background:var(--br);border-color:var(--br);color:#fff}.b.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.b.sm{min-height:38px;padding:6px 14px}.b.full{width:100%;margin-top:10px}
+.ch{display:flex;gap:11px;align-items:flex-start}
+.n{background:var(--br);color:#fff;border-radius:11px;min-width:34px;height:34px;display:grid;place-items:center;font-weight:750;font-size:16px}
+.ad{flex:1;min-width:0}.ad b{display:block;font-size:17px;line-height:1.25;font-weight:700}.mu{color:var(--mu);font-size:13px}
+.rw{position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.rw.tf{padding-left:18px}.fx{position:absolute;left:0;top:0;bottom:0;width:6px}.rw.feito{opacity:.6}
+.per{color:#0b7aa8;font-weight:700}.l2{font-size:17px;color:var(--ink2);line-height:1.3;margin-top:2px}.col{color:#b45309;font-weight:700}
+.bt{display:flex;gap:8px;flex:none}
+.ib{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;border:2px solid var(--br);background:var(--br);color:#fff;padding:0;flex:none;cursor:pointer}
+.ib.ck{background:#fff;border-color:var(--ok);color:var(--ok)}.ib.ck.on{background:var(--ok);color:#fff}.ib.wh{background:#fff;border-color:#fff;color:var(--br)}
+.perto{margin-top:8px;font-size:14px;color:var(--tl);font-weight:600}.av{margin-top:8px;font-size:14px;color:var(--am);font-weight:600}
+.acts{display:flex;gap:8px;margin-top:12px}.acts .b{flex:1}
+.tools{display:flex;margin-top:6px;border-top:1px solid var(--ln);padding-top:4px}.tools button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-size:14px;font-weight:650;padding:9px 2px}
+.pt{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--sf);border:1px dashed var(--ln);border-radius:12px;padding:9px 12px;margin-bottom:11px;font-size:15px}
+.pt small{display:block;color:var(--mu);font-size:12px}.pt button{border:0;background:none;color:var(--br);font:inherit;font-weight:700}
+.chg{display:flex;align-items:center;gap:11px;background:var(--br);color:#fff;border-radius:14px;padding:11px 12px;margin-bottom:11px}
+.chg small{display:block;opacity:.8;font-size:12px}.chg b{display:block;font-size:16px;line-height:1.25;font-weight:700}
+.chg .fl{min-width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.ed{border:1px solid rgba(255,255,255,.55);background:none;color:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-weight:650}
+.dest{display:flex;gap:8px;margin:-3px 0 11px}.dest button{flex:1;display:grid;place-items:center;padding:10px;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink2);min-width:0}
+.dest b{display:block;font-size:14px;line-height:1.25}.dest small{display:block;color:var(--mu);font-size:12px}.dest .sel{border-color:var(--br);background:#e6edfa;color:var(--br);box-shadow:inset 0 0 0 1px var(--br)}
+.add{width:100%;border:2px dashed var(--ln);background:none;color:var(--br);border-radius:14px;padding:13px;font:inherit;font-weight:700;margin-bottom:11px}
+details{margin-top:6px}summary{font-weight:700;padding:10px 2px;color:var(--mu)}
+#mapa{height:62vh;border-radius:16px;border:1px solid var(--ln)}
+.mk{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:750;font-size:13px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mk.pt2{box-shadow:0 0 0 4px #e6a700}.leaflet-popup-content{color:#14202b;font:14px/1.4 system-ui,sans-serif}
+.rs{display:flex;background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-top:6px}
+.rs div{flex:1;text-align:center;padding:10px 4px;border-right:1px solid var(--ln)}.rs div:last-child{border:0}
+.rs b{display:block;font-size:18px}.rs span{font-size:12px;color:var(--mu)}
+.lin{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.lin>span{font-weight:650}
+.seg2{display:flex;background:var(--bg);border-radius:10px;padding:3px;flex:1;max-width:250px}.seg2 button{flex:1;border:0;background:none;color:var(--mu);padding:9px 4px;border-radius:8px;font:inherit;font-weight:650;font-size:14px}.seg2 .sel{background:var(--br);color:#fff}
+#sheet,#dsheet,#qsheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;display:flex;align-items:flex-end}#dsheet{z-index:850}#qsheet{z-index:860}#sheet[hidden],#dsheet[hidden],#qsheet[hidden]{display:none}
+.sh{background:var(--sf);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 22px}
+.g2{display:flex;gap:10px}.g2>div{flex:1}
+.sug{border:1px solid var(--ln);border-radius:10px;margin-top:4px;max-height:260px;overflow:auto;background:var(--sf)}.sug[hidden]{display:none}
+.sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:var(--sf);color:var(--ink);font:inherit;padding:11px 12px}.sug small{display:block;color:var(--mu);font-size:13px}
+.rw.red{border:2px solid #d32f2f;padding:9px 11px}.rw.red.tf{padding-left:17px}
+.h2s{margin-top:24px}.aj{margin-top:18px}.aj summary{font-weight:700;color:var(--mu)}
+.tot{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:11px;font-size:15px}.okc{color:var(--ok)}.badc{color:#d32f2f;font-weight:700}
+.orf{background:#fdecea;border:1px solid #d32f2f;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px}.orf button{margin-left:6px;border:0;background:none;color:var(--br);font:inherit;font-weight:700}
+.ib.ed2{background:#fff;color:var(--br);border-color:var(--ln)}
+.qrg{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.qrc{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:8px;text-align:center}.qrt{font-weight:700;font-size:14px;margin-bottom:4px}
+#qrfull{position:fixed;inset:0;background:#fff;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}#qrfull[hidden]{display:none}#qrcap{font-size:22px;font-weight:800;color:#000}
+#msg{margin-top:12px;font-size:14px;white-space:pre-wrap}.err{color:#b3261e}
+#toast{position:fixed;left:14px;right:14px;bottom:18px;background:#1b2530;color:#fff;padding:12px;border-radius:12px;text-align:center;display:none;z-index:999}
+.tb{background:none;border:0;color:var(--bb);font:inherit;font-weight:700;padding:4px 10px}
+</style></head><body>
+
+<div id="home" hidden><main>
+<h1 style="margin-bottom:10px">Claudinho, o Copiloto</h1>
+<button id="volta" class="b pri full" onclick="mostrar()" hidden>Voltar à rota atual</button>
+<h2 class="h2s">Nova rota</h2>
+<div class="mu">Escolher um PDF novo substitui a rota atual.</div>
+<label>Saída</label><div class="dest" id="hini" style="margin:4px 0 6px"></div><input type="text" id="ini" value="">
+<label>Chegada</label><div class="dest" id="hfim" style="margin:4px 0 6px"></div><input type="text" id="fim" value="">
+<button class="b pri full" onclick="pdf.click()">Escolher PDF do romaneio</button>
+<input type="file" id="pdf" accept="application/pdf" hidden>
+<div id="msg"></div>
+<h2 class="h2s">QR dos volumes</h2>
+<div class="mu">Cole o código de um volume e gere os QR codes da nota.</div>
+<input id="qrin" type="text" placeholder="Cole o código aqui" autocomplete="off" style="margin-top:8px">
+<button class="b pri full" onclick="qrGerar()">Gerar QR</button>
+<div id="qrinfo" class="mu" style="margin-top:8px"></div><div id="qrout" class="qrg"></div><div id="qrhist"></div>
+<h2 class="h2s">Backup</h2><div class="mu">Copie o backup e guarde numa mensagem. Se o app perder os dados, é só restaurar.</div>
+<button class="b full" onclick="backup()">Copiar backup da rota</button><button class="b full" onclick="restaurar()">Restaurar backup</button>
+<details class="aj"><summary>Ajustes</summary>
+<label>Chave do OpenRouteService</label><input type="password" id="key" placeholder="Cole sua chave aqui">
+<label>Distância para considerar "perto" (metros)</label><input type="number" id="dist" value="250" min="50" step="50">
+<div class="mu" style="margin-top:14px">Meus lugares (ícones de casa e de pasta)</div>
+<label>Casa: endereço, para o Maps</label><input id="lt0" type="text"><label>Casa: coordenadas ou Plus Code</label><input id="lc0" type="text">
+<label>Trabalho: endereço, para o Maps</label><input id="lt1" type="text"><label>Trabalho: coordenadas ou Plus Code</label><input id="lc1" type="text">
+<button class="b full" onclick="salvarLugares()">Salvar lugares</button>
+</details>
+</main></div>
+
+<div id="rota" hidden>
+<header>
+<div class="hl"><h1>Claudinho, o Copiloto</h1><button class="b sm" onclick="menu()">Menu</button></div>
+<div id="falta"></div><div class="bar"><i id="pg"></i></div>
+<div class="seg"><button id="bl" onclick="aba('lista')">Lista</button><button id="bm" onclick="aba('mapa')">Mapa</button></div>
+</header>
+<main>
+<div id="vlista">
+<input id="busca" type="search" placeholder="Buscar nota ou rua" oninput="desenhar()" style="margin-bottom:10px">
+<div class="pt" id="si"></div>
+<div class="dest" id="dini"></div>
+<div class="acts" style="margin:0 0 11px"><button class="b" onclick="inverter()">⇅ Inverter rota</button><button class="b" onclick="reotimizar()">Reotimizar rota</button></div>
+<button id="desf" class="b full" style="margin:-3px 0 11px" onclick="desfazer()" hidden>Desfazer última reorganização</button>
+<div id="lista"></div>
+<button class="add" onclick="abrirSheet('add')">+ Adicionar endereço</button>
+<div class="chg" id="sf"></div>
+<div class="dest" id="dest"></div>
+<details id="det"><summary id="sum"></summary><div id="feitos"></div></details>
+</div>
+<div id="vmapa" hidden><div id="mapa"></div></div>
+<div id="res"></div>
+</main></div>
+
+<div id="conf" hidden>
+<header><div class="hl"><h1>Conferência</h1><button class="b sm" onclick="menu()">Menu</button></div>
+<div id="cfalta"></div><div class="bar"><i id="cpg"></i></div></header>
+<main>
+<div id="ctot"></div>
+<div class="pt" id="csi"></div><div class="dest" id="cdini"></div>
+<div id="clista"></div>
+<button class="add" onclick="abrirSheet('add')">+ Adicionar endereço</button>
+<div class="chg" id="csf"></div><div class="dest" id="cdfim"></div>
+<button id="btnrot" class="b pri full" onclick="roteirizar()">Roteirizar</button>
+</main></div>
+<div id="qrfull" hidden><div id="qrcap"></div><div id="qrbig"></div><div class="acts" style="width:100%;max-width:340px"><button class="b" onclick="qrNav(-1)">◀</button><button class="b" onclick="qrNav(1)">▶</button></div><button class="b full" style="max-width:340px" onclick="qrFecha()">Fechar</button></div>
+<div id="qsheet" hidden onclick="if(event.target===this)qrFechaS()"><div class="sh" id="qbody"></div></div>
+<div id="sheet" hidden onclick="if(event.target===this)this.hidden=true"><div class="sh">
+<h2 id="sh_t"></h2>
+<div id="f_coord"><label>Coordenadas ou Plus Code (opcional)</label><input id="e_coord" type="text" placeholder="2W22+48G ou -29,99323, -51,09510"></div>
+<label id="l_rua">Rua</label><input id="e_rua" type="text">
+<div id="f_det"><div class="g2"><div><label>Número</label><input id="e_num" type="text"></div><div><label>Complemento</label><input id="e_com" type="text"></div></div>
+<label>Bairro</label><input id="e_bai" type="text"><label>Cidade</label><input id="e_cid" type="text"></div>
+<div id="f_add"><div class="g2"><div><label>Notas (separe por vírgula)</label><input id="a_nfs" type="text"></div><div><label>Volumes</label><input id="a_vol" type="number" min="1" value="1"></div></div></div>
+<div class="acts" style="margin-top:16px"><button class="b" onclick="$('sheet').hidden=true">Cancelar</button><button id="b_rem" class="b" onclick="$('sheet').hidden=true;remover(md.id)">Remover</button><button class="b pri" onclick="salvarSheet()">Salvar</button></div>
+</div></div>
+<div id="dsheet" hidden onclick="if(event.target===this)fechaDet()"><div class="sh" id="dbody"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=i=>document.getElementById(i), esp=ms=>new Promise(r=>setTimeout(r,ms));
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").style.display="none",3500)};
+const msg=(t,e)=>{$("msg").textContent=t;$("msg").className=e?"err":""};
+let et="",R=ls("rota4")||null; // {ini,fim,iniC,fimC,paradas:[{id,...,c,ap,nfs,v}],st:{},ant,km,kmEx,kmk}
+$("key").value=ls("chave")||"";$("ini").value=ls("ini5")||$("ini").value;$("fim").value=ls("fim5")||$("fim").value;$("dist").value=ls("dist")||250;
+const chave=()=>($("key").value.trim())||ls("chave")||"";
+
+// ---------- leitura do PDF ----------
+function linhas(its){const o=[...its].sort((a,b)=>b.y-a.y),L=[];
+ for(const i of o){const l=L.find(x=>Math.abs(x.y-i.y)<2.5);l?l.it.push(i):L.push({y:i.y,it:[i]})}
+ L.forEach(l=>{l.it.sort((a,b)=>a.x-b.x);l.t=l.it.map(i=>i.s).join(" ")});return L}
+async function lerPDF(file){
+ pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+ const topo={},par=[],tot={};let H=null;
+ for(let p=1;p<=doc.numPages;p++){
+  const tc=await (await doc.getPage(p)).getTextContent();
+  const its=tc.items.filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],r:i.transform[4]+i.width}));
+  const L=linhas(its);
+  const col=lab=>{const Ls=its.filter(i=>i.s===lab).sort((a,b)=>a.x-b.x);if(Ls.length<2)return null;const l=Ls[1],v=its.filter(i=>/^\d+$/.test(i.s)&&Math.abs(i.x-l.x)<45&&i.y<l.y&&l.y-i.y<32).sort((a,b)=>b.y-a.y)[0];return v?+v.s:null};
+  if(tot.docs==null)tot.docs=col("DOCUMENTO FISCAL");if(tot.vol==null)tot.vol=col("VOLUMETRIA");
+  for(const l of L){const q=l.t.match(/Paradas:\s*(\d+)/);if(q)tot.par=+q[1]}
+  for(const l of L){const m=l.t.match(/^\d+\s+\d+\s+\d+\s+\d+\s+(?:Entrega|Coleta)\s+(\d+)\s+\w+\s+(\d{12})\s/);
+   if(m){const t=topo[m[2]]=topo[m[2]]||{nf:m[1],v:0};t.v++}}
+  const h=n=>its.find(i=>i.s===n);
+  if(h("Logradouro")&&h("Bairro")&&h("Complemento")&&h("Cidade")&&h("UF")){
+   const nn=its.find(i=>/^N[º°o]$/.test(i.s)&&Math.abs(i.y-h("Bairro").y)<3);
+   H={lo:h("Logradouro").x,nr:nn?nn.r:h("Bairro").x-8,ba:h("Bairro").x,co:h("Complemento").x,ci:h("Cidade").x,uf:h("UF").x}}
+  if(!H)continue;
+  const A=L.filter(l=>/^\d+\s+\d+\s+(?:entrega|coleta)\s+\d{12}\s+\S\s+(?:\d{8}|-)\s/i.test(l.t));
+  A.forEach((a,k)=>{
+   const m=a.t.match(/^\d+\s+\d+\s+(entrega|coleta)\s+(\d{12})\s+\S\s+(\d{8}|-)\s/i);
+   const lim=k+1<A.length?A[k+1].y+2.5:a.y-45;
+   const B=its.filter(i=>i.y<=a.y+2.5&&i.y>lim);
+   const c={rua:[],num:[],bai:[],com:[],cid:[]};
+   B.sort((p,q)=>q.y-p.y||p.x-q.x).forEach(i=>{
+    if(i.x<H.lo-3||i.x>=H.uf-3)return;
+    const g=i.x>=H.ci-3?"cid":i.x>=H.co-3?"com":i.x>=H.ba-3?"bai":Math.abs(i.r-H.nr)<=4?"num":"rua";
+    c[g].push(i.s)});
+   par.push({dc:m[2],cep:m[3]==="-"?"":m[3],tipo:m[1].toLowerCase()==="coleta"?"coleta":"entrega",rua:c.rua.join(" "),num:c.num.join(" ")||"-",bai:c.bai.join(" "),com:c.com.join(" "),cid:c.cid.join(" ")||"PORTO ALEGRE"})})}
+ if(!par.length)throw new Error("Não encontrei a tabela de endereços (Atividade na Parada) no PDF.");
+ const G={};
+ par.forEach(r=>{const t=topo[r.dc]||{nf:"?",v:0},k=[r.rua,r.num,r.cep,r.com].join("|");
+  const g=G[k]=G[k]||{...r,nfs:[],v:0,nv:{},dcs:{}};if(!g.nfs.includes(t.nf))g.nfs.push(t.nf);g.dcs[t.nf]=r.dc;g.v+=t.v;g.nv[t.nf]=(g.nv[t.nf]||0)+t.v});
+ const dcs=new Set(par.map(r=>r.dc)),orfas=Object.entries(topo).filter(([d])=>!dcs.has(d)).map(([d,t])=>({dc:d,nf:t.nf,v:t.v}));
+ return {P:Object.values(G),tot,orfas}}
+
+// ---------- OpenRouteService ----------
+async function pedido(url,opt,rotulo){
+ let r;
+ try{r=await fetch(url,opt)}catch(e){throw new Error("Sem resposta ("+rotulo+"): internet ou bloqueio do navegador")}
+ if(!r.ok){let t="";try{t=(await r.text()).slice(0,160)}catch(e){}
+  throw new Error(rotulo+": erro "+r.status+(r.status==401||r.status==403?" (chave inválida ou sem acesso)":r.status==429?" (limite de uso atingido)":"")+(t?"\n"+t:""))}
+ return r.json()}
+async function geo(txt,key){
+ const j=await pedido("https://api.heigit.org/pelias/v1/search?api_key="+encodeURIComponent(key)+"&boundary.country=BR&size=1&focus.point.lon=-51.2&focus.point.lat=-30.03&text="+encodeURIComponent(txt),{},"busca de endereços");
+ const f=j.features&&j.features[0];return f?f.geometry.coordinates:null}
+const nzc=t=>nz(String(t||""));
+function plaus(f,s){const p=f.properties||{},b=nzc(s.bai),temB=b&&!/SEM BAIRRO/.test(b),nb=p.neighbourhood||p.borough||p.suburb||"";
+ const cidOk=!s.cid||[p.locality,p.localadmin,p.county].some(v=>v&&nzc(v)===nzc(s.cid));
+ const baiOk=!temB||!nb||nzc(nb)===b||nzc(nb).includes(b)||b.includes(nzc(nb));
+ return{cidOk,baiOk,ok:cidOk&&baiOk,nb,cid:p.locality||p.localadmin||p.county||""}}
+async function geoN(txt,key,extra){const j=await pedido("https://api.heigit.org/pelias/v1/search?api_key="+encodeURIComponent(key)+"&boundary.country=BR&size=5&focus.point.lon=-51.2&focus.point.lat=-30.03"+(extra||"")+"&text="+encodeURIComponent(txt),{},"busca de endereços");return j.features||[]}
+async function achar(s,key){
+ const n=s.num&&s.num!=="-"?" "+s.num:"",b=s.bai&&!/SEM BAIRRO/i.test(s.bai)?s.bai:"",cid=s.cid||"";
+ if(!cid&&!b&&!s.cep){const F=await geoN(s.rua,key);await esp(700);return F[0]?{c:F[0].geometry.coordinates,ap:0}:null}
+ const T=[[s.rua+n+(b?", "+b:"")+", "+cid+", RS",0],[s.rua+n+", "+cid+", RS",0],[s.rua+(b?", "+b:"")+", "+cid+", RS",1]];
+ let melhor=null;
+ for(const [t,a0] of T){const F=await geoN(t,key);await esp(700);
+  for(const f of F){const q=plaus(f,s),p=f.properties||{};
+   if(q.ok){const ex=n&&p.housenumber&&(p.accuracy==="point"||p.match_type==="exact");return{c:f.geometry.coordinates,ap:a0===0&&ex?0:1}}
+   if(!melhor)melhor={f,q}}}
+ if(s.cep){const F=await geoN(s.cep+", "+cid+", RS",key);await esp(700);const f=F.find(x=>plaus(x,s).ok);if(f)return{c:f.geometry.coordinates,ap:2}}
+ if(b){const F=await geoN(b+", "+cid+", RS",key,"&layers=neighbourhood,borough,locality");await esp(700);const f=F.find(x=>plaus(x,s).ok);if(f)return{c:f.geometry.coordinates,ap:2,dica:"só pelo bairro "+b}}
+ if(melhor){const q=melhor.q;return{c:melhor.f.geometry.coordinates,ap:3,dica:"o mapa achou em "+(q.nb||q.cid||"outro lugar")+", mas o romaneio diz "+(b||cid)}}
+ return null}
+function ordenarLocal(ini,fim,ok){
+ const n=ok.length,pts=[ini,...ok.map(p=>p.c),fim],ord=[],rest=ok.map((_,i)=>i+1);let cur=0;
+ while(rest.length){let b=0;rest.forEach((k,x)=>{if(hav(pts[cur],pts[k])<hav(pts[cur],pts[rest[b]]))b=x});cur=rest.splice(b,1)[0];ord.push(cur)}
+ let seq=[0,...ord,n+1],mel=true;
+ while(mel){mel=false;for(let i=1;i<seq.length-2;i++)for(let j=i+1;j<seq.length-1;j++){
+  const a=pts[seq[i-1]],b=pts[seq[i]],c=pts[seq[j]],d=pts[seq[j+1]];
+  if(hav(a,c)+hav(b,d)<hav(a,b)+hav(c,d)-1){seq=[...seq.slice(0,i),...seq.slice(i,j+1).reverse(),...seq.slice(j+1)];mel=true}}}
+ return seq.slice(1,-1).map(i=>ok[i-1])}
+async function otimizar(ini,fim,P,key){
+ const ok=P.filter(p=>p.c),sem=P.filter(p=>!p.c);
+ if(!ok.length)return P;
+ let ord=null;
+ for(const prof of ["driving-car",null]){
+  try{const v={id:1,start:ini,end:fim};if(prof)v.profile=prof;
+   const j=await pedido("https://api.heigit.org/vroom/v0",{method:"POST",headers:{"Authorization":key,"Content-Type":"application/json"},body:JSON.stringify({jobs:ok.map((p,i)=>({id:i,location:p.c})),vehicles:[v]})},"cálculo da rota");
+   const o=j.routes[0].steps.filter(x=>x.type==="job").map(x=>x.job),u=new Set(o);
+   ok.forEach((_,i)=>{if(!u.has(i))o.push(i)});ord=o.map(i=>ok[i]);break}
+  catch(e){}}
+ if(!ord){ord=ordenarLocal(ini,fim,ok);toast("Cálculo online indisponível: ordem calculada no celular (aproximada).")}
+ return ord.concat(sem)}
+
+const cepCache={};
+async function cepInfo(cep){
+ if(cep in cepCache)return cepCache[cep];
+ let r=null;
+ try{const x=await fetch("https://viacep.com.br/ws/"+cep+"/json/");if(x.ok){const j=await x.json();if(!j.erro)r=j}}catch(e){}
+ return cepCache[cep]=r}
+
+
+
+pdf.onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const key=chave();
+ if(!key){msg("Cole a chave do OpenRouteService em Ajustes primeiro.",1);return}
+ ls("chave",key);ls("ini5",$("ini").value);ls("fim5",$("fim").value);ls("dist",+$("dist").value||250);
+ try{
+  et="ler o PDF";msg("Lendo o PDF...");
+  const L=await lerPDF(f);let P=L.P;et="completar os nomes pelo CEP";
+  for(let i=0;i<P.length;i++){
+   msg("Completando nomes de ruas pelo CEP "+(i+1)+" de "+P.length+"...");
+   const c=P[i].cep?await cepInfo(P[i].cep):null;
+   if(c&&c.logradouro){P[i].rua0=P[i].rua;P[i].rua=c.logradouro;
+    if(c.bairro&&/SEM BAIRRO/i.test(P[i].bai))P[i].bai=c.bairro}}
+  P=agrupar(P);
+  et="achar a saída e a chegada";
+  const a=pc($("ini"))?{c:pc($("ini"))}:await achar({rua:$("ini").value,num:"-",cep:"",cid:""},key);
+  const b=pc($("fim"))?{c:pc($("fim"))}:await achar({rua:$("fim").value,num:"-",cep:"",cid:""},key);
+  if(!a||!b)throw new Error("Não achei a saída ou a chegada. Use os ícones de Casa e Trabalho ou confira o texto.");
+  R={fase:"conf",ini:$("ini").value,fim:$("fim").value,iniC:a.c,fimC:b.c,paradas:P.map((p,i)=>({...p,id:i})),st:{},conf:{},tot:L.tot,orfas:L.orfas,ant:null,km:null};
+  ls("qrhist",[]);salvar();msg("");mostrar()
+ }catch(err){const m=err.message||String(err);msg("Falhou ao "+et+".\n"+m,1)}
+ pdf.value=""};
+
+// ---------- limpeza de endereço ----------
+function limpar(p){
+ p.rua=(p.rua||"").replace(/\s*-\s*(AT[ÉE]|DE)\s+\d.*$/i,"").replace(/\s*-\s*(LADO|N[ÚU]MEROS?)\b.*$/i,"").replace(/[\s,;.-]+$/,"").trim();
+ const num=/^S\s*\/\s*N$/i.test((p.num||"").trim())?"-":(p.num||"-"),com=p.com&&p.com!=="-"?p.com:"";
+ const m=num.replace(/\b(AP|APTO|APART\w*|SALA|SL|LJ|LOJA|CJ|CONJ\w*|BLOCO|BL|ANDAR|CASA|FUNDOS|T[ÉE]RREO)\b\.?\s*[\w-]*/gi," ").match(/\d+/);
+ const n=m?m[0]:"-",resto=num==="-"?"":num.replace(n,"");
+ p.num=n;p.com=(resto+" "+com).replace(/\s*[-/]\s*/g," ").replace(/\s+/g," ").trim()||"-";return p}
+function agrupar(P){const G={};
+ P.forEach(p=>{limpar(p);const k=[p.rua,p.num,p.cep].join("|"),g=G[k];
+  if(!g){G[k]=p;return}
+  p.nfs.forEach(n=>{if(!g.nfs.includes(n))g.nfs.push(n)});g.v+=p.v;Object.entries(p.nv||{}).forEach(([k,v])=>{g.nv=g.nv||{};g.nv[k]=(g.nv[k]||0)+v});Object.assign(g.dcs=g.dcs||{},p.dcs||{});
+  if(p.com!=="-"&&!g.com.includes(p.com))g.com=g.com==="-"?p.com:g.com+" / "+p.com});
+ return Object.values(G)}
+
+// ---------- QR ----------
+const QR=(()=>{
+ const EXP=new Array(512),LOG=new Array(256);let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+ const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+ const gen=n=>{let g=[1];for(let i=0;i<n;i++){const h=new Array(g.length+1).fill(0);g.forEach((c,j)=>{h[j]^=c;h[j+1]^=mul(c,EXP[i])});g=h}return g};
+ const rem=(d,n)=>{const g=gen(n),r=new Array(n).fill(0);for(const b of d){const f=b^r.shift();r.push(0);if(f)for(let i=0;i<n;i++)r[i]^=mul(g[i+1],f)}return r};
+ const ECW=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5];
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+ const bit=(n,i)=>((n>>>i)&1)!==0;
+ function make(text){
+  const bytes=[...new TextEncoder().encode(text)];let v=1;
+  for(;v<=10;v++){const dc=Math.floor(raw(v)/8)-ECW[v]*NB[v];if(4+(v<10?8:16)+8*bytes.length<=dc*8)break}
+  if(v>10)throw new Error("Código muito longo");
+  const total=Math.floor(raw(v)/8),dc=total-ECW[v]*NB[v],bits=[];
+  const put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+  put(0,Math.min(4,dc*8-bits.length));while(bits.length%8)bits.push(0);
+  const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(""),2));
+  for(let p=0xEC;data.length<dc;p^=0xEC^0x11)data.push(p);
+  const nb=NB[v],ew=ECW[v],ns=nb-total%nb,sl=Math.floor(total/nb),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const dl=sl-ew+(i<ns?0:1),d=data.slice(k,k+dl);k+=dl;const e=rem(d,ew);if(i<ns)d.push(0);blocks.push(d.concat(e))}
+  const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-ew||j>=ns)cw.push(b[i])});
+  const n=v*4+17,M=Array.from({length:n},()=>new Array(n).fill(false)),F=Array.from({length:n},()=>new Array(n).fill(false));
+  const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+  for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const xx=cx+dx,yy=cy+dy;if(xx>=0&&xx<n&&yy>=0&&yy<n)set(xx,yy,Math.max(Math.abs(dx),Math.abs(dy))!==2&&Math.max(Math.abs(dx),Math.abs(dy))!==4)}};
+  finder(3,3);finder(n-4,3);finder(3,n-4);
+  const al=[];if(v>1){const na=Math.floor(v/7)+2,st=Math.ceil((v*4+4)/(na*2-2))*2;al.push(6);for(let p=n-7;al.length<na;p-=st)al.splice(1,0,p)}
+  al.forEach((a,i)=>al.forEach((b,j)=>{if((i===0&&j===0)||(i===0&&j===al.length-1)||(i===al.length-1&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+  const fmt=m=>{const d=0<<3|m;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412;
+   for(let i=0;i<=5;i++)set(8,i,bit(b,i));set(8,7,bit(b,6));set(8,8,bit(b,7));set(7,8,bit(b,8));for(let i=9;i<15;i++)set(14-i,8,bit(b,i));
+   for(let i=0;i<8;i++)set(n-1-i,8,bit(b,i));for(let i=8;i<15;i++)set(8,n-15+i,bit(b,i));set(8,n-8,true)};
+  fmt(0);
+  if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=v<<12|r;for(let i=0;i<18;i++){const c=bit(b,i),a=n-11+i%3,d=Math.floor(i/3);set(a,d,c);set(d,a,c)}}
+  let k=0;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<n;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?n-1-vert:vert;if(!F[y][x]&&k<cw.length*8){M[y][x]=bit(cw[k>>>3],7-(k&7));k++}}}
+  const inv=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&inv[m](x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let s=0;for(let t=0;t<2;t++)for(let a=0;a<n;a++){let run=1;for(let b=1;b<n;b++){const c=t?M[b][a]:M[a][b],d=t?M[b-1][a]:M[a][b-1];if(c===d){run++;if(run===5)s+=3;else if(run>5)s++}else run=1}}
+   for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])s+=3}
+   let dk=0;M.forEach(r=>r.forEach(c=>{if(c)dk++}));s+=(Math.ceil(Math.abs(dk*20-n*n*10)/(n*n))-1)*10;return s};
+  let best=0,bs=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const s=pen();if(s<bs){bs=s;best=m}apply(m)}
+  apply(best);fmt(best);return M}
+ function svg(text,px){const M=make(text),n=M.length,q=4;let d="";M.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+q} ${y+q}h1v1h-1z`}));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*q} ${n+2*q}" width="${px||260}" height="${px||260}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+ return {make,svg}})();
+
+
+// ---------- Plus Code e coordenadas ----------
+const A_="23456789CFGHJMPQRVWX";
+function olcDec(code){code=code.replace("+","").toUpperCase();let lat=-90,lon=-180,res=20,n=0;
+ for(let i=0;i<10&&i+1<code.length;i+=2){lat+=A_.indexOf(code[i])*res;lon+=A_.indexOf(code[i+1])*res;n=res;res=i<8?res/20:res}
+ return [lon+n/2,lat+n/2]}
+function olcPre(lat,lon,k){lat=Math.min(90,Math.max(-90,lat))+90;lon=lon+180;let o="",res=20;for(let i=0;i<k/2;i++){const a=Math.floor(lat/res+1e-9),b=Math.floor(lon/res+1e-9);o+=A_[a]+A_[b];lat-=a*res;lon-=b*res;res/=20}return o}
+function olcRec(code,rl,ro){code=code.toUpperCase();const pad=8-code.indexOf("+");if(pad<=0)return olcDec(code);
+ const res=Math.pow(20,2-Math.floor(pad/2)),c=olcDec(olcPre(rl,ro,pad)+code);let lon=c[0],lat=c[1];
+ if(lat-rl>res/2)lat-=res;else if(lat-rl<-res/2)lat+=res;if(lon-ro>res/2)lon-=res;else if(lon-ro<-res/2)lon+=res;return [lon,lat]}
+
+
+function lerCoord(t){t=String(t||"").trim();let m;
+ if(m=t.match(/^(-?\d{1,3}[.,]\d{3,})\s*[,; ]\s*(-?\d{1,3}[.,]\d{3,})$/)){const la=+m[1].replace(",","."),lo=+m[2].replace(",",".");if(Math.abs(la)<=90&&Math.abs(lo)<=180)return[lo,la]}
+ if(m=t.match(/(\d{1,3})°\s*(\d{1,2})['′]\s*([\d.,]+)["″]?\s*([NSns])\s*,?\s*(\d{1,3})°\s*(\d{1,2})['′]\s*([\d.,]+)["″]?\s*([EWOewo])/)){const f=(d,mi,s,h)=>(+d+ +mi/60+ +String(s).replace(",",".")/3600)*(/[SsWwOo]/.test(h)?-1:1);return[f(m[5],m[6],m[7],m[8]),f(m[1],m[2],m[3],m[4])]}
+ if(m=t.match(/^([23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{2,3})(?:\s.*)?$/i)){const ref=(typeof R!=="undefined"&&R&&R.iniC)?[R.iniC[1],R.iniC[0]]:[-30.03,-51.2];return olcRec(m[1],ref[0],ref[1])}
+ return null}
+
+// ---------- estado e telas ----------
+const pend=()=>R.paradas.filter(p=>!(R.st[p.id]||{}).s);
+const feitos=()=>R.paradas.filter(p=>(R.st[p.id]||{}).s);
+const salvar=()=>ls("rota4",R);
+const endr=p=>p.rua+(p.num&&p.num!=="-"?", "+p.num:"");
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[0]-a[0])*r,x=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+function origem(){if(R.orig)return R.orig;const f=feitos().filter(p=>p.c&&R.st[p.id].t).sort((a,b)=>R.st[b.id].t-R.st[a.id].t);return f.length?f[0].c:R.iniC}
+function menu(){$("rota").hidden=true;$("conf").hidden=true;$("home").hidden=false;$("volta").hidden=!R;$("volta").textContent=R&&R.fase==="conf"?"Voltar à conferência":"Voltar à rota atual";qrHist();scrollTo(0,0)}
+function mostrar(){if(!R){msg("Ainda não há rota. Escolha um PDF.",1);return}
+ $("home").hidden=true;
+ if(R.fase==="conf"){$("rota").hidden=true;$("conf").hidden=false;desenharConf();fila();scrollTo(0,0);return}
+ $("conf").hidden=true;if(R.paradas.some(p=>p.n==null))renumerar();
+ $("rota").hidden=false;aba("lista");scrollTo(0,0);agendaKm(0)}
+function aba(a){$("vlista").hidden=a!=="lista";$("vmapa").hidden=a!=="mapa";
+ $("bl").className=a==="lista"?"sel":"";$("bm").className=a==="mapa"?"sel":"";
+ desenhar();if(a==="mapa")setTimeout(desenharMapa,60)}
+function calcPerto(P){const T=+ls("dist")||250,o={};
+ P.forEach((p,i)=>{if(p.ap!==0||!p.c)return;
+  P.forEach((q,j)=>{if(i===j||q.ap!==0||!q.c)return;const d=hav(p.c,q.c);if(d<=T)(o[p.id]=o[p.id]||[]).push({n:q.n,d:Math.round(d),q})})});
+ Object.values(o).forEach(l=>l.sort((a,b)=>a.d-b.d));return o}
+function maps(id){const p=R.paradas.find(x=>x.id===id),t=p.coord&&p.c?p.c[1]+","+p.c[0]:p.rua+(p.num!=="-"?" "+p.num:"")+", "+p.bai+", "+p.cid+", RS";
+ try{navigator.clipboard.writeText(t)}catch(e){}
+ const w=window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(t),"_blank");
+ if(!w)toast("Endereço copiado. Cole no Google Maps.")}
+let fade={},ultimo=null,avT=0;
+function visitar(id){R.orig=null;const s=R.st[id]=R.st[id]||{};s.s="ok";s.t=Date.now();ultimo=id;
+ clearTimeout(fade[id]);fade[id]=setTimeout(()=>{delete fade[id];desenhar()},3000);
+ salvar();desenhar();agendaKm();aviso()}
+function desmarcar(id){const s=R.st[id];if(s){s.s="";delete s.t}clearTimeout(fade[id]);delete fade[id];salvar();desenhar();agendaKm()}
+function desfazerUltimo(){if(ultimo!=null)desmarcar(ultimo);ultimo=null;$("toast").style.display="none"}
+function aviso(){const t=$("toast");t.innerHTML='Visitado · <button class="tb" onclick="desfazerUltimo()">Desfazer</button>';t.style.display="block";clearTimeout(avT);avT=setTimeout(()=>{t.style.display="none"},4000)}
+function mapsFim(){const t=R.fim;try{navigator.clipboard.writeText(t)}catch(e){}
+ const w=window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(t),"_blank");if(!w)toast("Endereço copiado. Cole no Google Maps.")}
+function copiarLista(){const L=[...R.paradas].sort((a,b)=>a.n-b.n);
+ const t=["Rota de "+new Date().toLocaleDateString("pt-BR"),"Saída: "+R.ini,...L.map(p=>((R.st[p.id]||{}).s?"✓ ":"")+p.n+". "+endr(p)+(p.bai?" ("+p.bai+")":"")+" — "+p.nfs.length+" nota"+(p.nfs.length>1?"s":"")+" ("+p.nfs.join(", ")+") · "+p.v+" vol"+(p.tipo==="coleta"?" · COLETA":"")+(p.per?" · PERECÍVEL":"")),"Chegada: "+R.fim].join("\n");
+ try{navigator.clipboard.writeText(t).then(()=>toast("Lista copiada."),()=>prompt("Copie a lista:",t))}catch(e){prompt("Copie a lista:",t)}}
+const nz=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").replace(/\b(RUA|R|AVENIDA|AV|TRAVESSA|TV|ALAMEDA|AL|PRACA|PCA)\b/g," ").replace(/\s+/g," ").trim();
+const igual=(a,b)=>a.id!==b.id&&a.num!=="-"&&a.num===b.num&&nz(a.rua)===nz(b.rua);
+function juntar(alvo,p){
+ p.nfs.forEach(n=>{if(!alvo.nfs.includes(n))alvo.nfs.push(n)});alvo.v+=p.v;Object.entries(p.nv||{}).forEach(([k,v])=>{alvo.nv=alvo.nv||{};alvo.nv[k]=(alvo.nv[k]||0)+v});Object.assign(alvo.dcs=alvo.dcs||{},p.dcs||{});
+ if(p.com&&p.com!=="-"&&!(alvo.com||"").includes(p.com))alvo.com=alvo.com&&alvo.com!=="-"?alvo.com+" / "+p.com:p.com;
+ alvo.per=alvo.per||p.per;
+ const so=(R.st[p.id]||{}).o,ao=(R.st[alvo.id]||{}).o;
+ if(so&&so!==ao)(R.st[alvo.id]=R.st[alvo.id]||{}).o=ao?ao+" / "+so:so;
+ R.paradas=R.paradas.filter(x=>x.id!==p.id);delete R.st[p.id]}
+function renumerar(){let n=0;
+ feitos().sort((a,b)=>(R.st[a.id].t||0)-(R.st[b.id].t||0)).forEach(p=>p.n=++n);
+ pend().forEach(p=>p.n=++n)}
+async function ordenarPend(P,ini){
+ const pr=P.filter(p=>p.ord==="primeira"),ul=P.filter(p=>p.ord==="ultima"),au=P.filter(p=>p.ord!=="primeira"&&p.ord!=="ultima");
+ const a=pr.length&&pr[pr.length-1].c?pr[pr.length-1].c:ini,b=ul.length&&ul[0].c?ul[0].c:R.fimC;
+ const o=au.length?await otimizar(a,b,au,chave()):[];return [...pr,...o,...ul]}
+// ---------- conferência ----------
+let filaOn=false;
+async function fila(){if(filaOn||!R||R.fase!=="conf")return;filaOn=true;
+ try{for(;;){const p=R.paradas.find(q=>!q.g);if(!p)break;
+  try{const x=await achar(p,chave());p.c=x?x.c:undefined;p.ap=x?x.ap:undefined;p.dica=x?x.dica:undefined}catch(e){p.c=undefined;p.ap=undefined;toast(e.message)}
+  p.g=true;salvar();if(!$("conf").hidden)desenharConf()}}finally{filaOn=false}}
+function confirmar(id){R.conf[id]=!R.conf[id];salvar();desenharConf()}
+function addOrfa(dc){const o=(R.orfas||[]).find(x=>x.dc===dc);abrirSheet("add");md.orfa=dc;if(o){$("a_nfs").value=o.nf;$("a_vol").value=o.v}}
+function desenharConf(){const P=R.paradas,n=P.length,ok=P.filter(p=>R.conf[p.id]).length,T=R.tot||{};
+ $("cfalta").innerHTML=`<b>${ok}</b> de ${n} endereços confirmados`;$("cpg").style.width=(n?ok/n*100:0)+"%";
+ const nf=P.reduce((a,p)=>a+p.nfs.filter(x=>x!=="?").length,0),vol=P.reduce((a,p)=>a+p.v,0);
+ const lin=(r,l,t)=>`<div class="${t==null||l===t?"okc":"badc"}">${t==null||l===t?"✓":"⚠"} ${r}: ${l}${t==null?"":" de "+t+" no romaneio"}</div>`;
+ $("ctot").innerHTML='<div class="tot">'+lin("Notas",nf,T.docs)+lin("Volumes",vol,T.vol)+lin("Paradas",n,T.par)+(R.orfas||[]).map(o=>`<div class="orf">Nota ${o.nf} (${o.v} vol) está no romaneio, mas sem endereço <button onclick="addOrfa('${o.dc}')">Adicionar</button></div>`).join("")+'</div>';
+ $("csi").innerHTML=`<span><small>Saída</small>${R.ini}</span><button onclick="abrirSheet('ini')">Editar</button>`;
+ $("csf").innerHTML=`<div class="fl">${SFL}</div><div class="ad"><small>Chegada</small><b>${R.fim}</b></div><button class="ib wh" aria-label="Abrir a chegada no Maps" onclick="mapsFim()">${SPIN}</button><button class="ed" onclick="abrirSheet('fim')">Editar</button>`;
+ $("cdini").innerHTML=chipsFixos("ini");$("cdfim").innerHTML=chipsFixos("fim");
+ $("clista").innerHTML=P.map((p,i)=>{const c=!!R.conf[p.id],w=alerta(p),col=p.tipo==="coleta";
+  const st=!p.g?"buscando no mapa…":p.coord?"coordenada informada":p.ap===0?"":p.dica?p.dica:(!p.ap&&p.ap!==0)?"não achei no mapa":p.ap===2?"só pelo CEP":"número não achado";
+  return `<div class="rw${c?" feito":""}${w&&!c?" red":""}"><div class="n">${i+1}</div><div class="ad"><b>${endr(p)}${w?" ⚠":""}</b><div class="l2">${notasTxt(p)}${col?' · <span class="col">COLETA</span>':""}</div>${st?`<div class="av">${st}</div>`:""}</div><div class="bt"><button class="ib ed2" aria-label="Editar" onclick="abrirSheet('edit',${p.id})">${IC('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="ib ck${c?" on":""}" aria-label="Confirmar" onclick="confirmar(${p.id})">${SCK}</button></div></div>`}).join("")||'<div class="pt">Nenhum endereço. Adicione um abaixo.</div>';
+ $("btnrot").disabled=ok<n||!n;$("btnrot").style.opacity=ok<n||!n?".5":"1";$("btnrot").textContent=ok<n?"Roteirizar ("+(n-ok)+" sem ✓)":"Roteirizar"}
+async function roteirizar(){
+ if(R.paradas.some(p=>!R.conf[p.id])){toast("Ainda há endereços sem ✓.");return}
+ if(R.orfas&&R.orfas.length&&!confirm("Há "+R.orfas.length+" nota(s) sem endereço. Roteirizar assim mesmo?"))return;
+ toast("Roteirizando...");fila();while(R.paradas.some(p=>!p.g))await esp(400);
+ try{R.paradas=await ordenarPend(R.paradas,R.iniC)}catch(e){toast(e.message);return}
+ R.fase="rota";R.ant=null;delete R.conf;renumerar();salvar();mostrar()}
+// ---------- QR da parada ----------
+const URLDC="https://sistema.qualityentregas.com.br/contentDeclaration/views/index.php?dc=";
+async function buscarSelos(dc){const r=await fetch(URLDC+dc);if(!r.ok)throw new Error("erro "+r.status);
+ const h=await r.text(),d=new DOMParser().parseFromString(h,"text/html"),t=(d.body?d.body.textContent:h).replace(/\s+/g," ");
+ const re=/[0-9A-Z]{40,90}/g,L=[];let m;while(m=re.exec(t))if(m[0].includes(dc)&&!L.some(x=>x.c===m[0]))L.push({c:m[0],i:m.index});
+ if(!L.length)throw new Error("sem códigos na página");
+ const per=L.some((x,k)=>/Perec[íi]vel/i.test(t.slice(x.i,(L[k+1]||{i:x.i+300}).i))),tot=L.length;
+ return{tot,per,lista:tot>6?[{v:1,c:L[0].c}]:L.map((x,k)=>({v:k+1,c:x.c}))}}
+let qid=null;
+function qrFechaS(){$("qsheet").hidden=true;qid=null}
+async function qrParada(id){qid=id;fechaDet();$("qsheet").hidden=false;qrRender();const p=R.paradas.find(x=>x.id===id);
+ for(const nf of p.nfs){if(p.qr&&p.qr[nf])continue;const dc=p.dcs&&p.dcs[nf];
+  if(!dc){(p.qerr=p.qerr||{})[nf]="sem DC";qrRender();continue}
+  try{const r=await buscarSelos(dc);p.qr=p.qr||{};p.qr[nf]=r;if(r.per)p.per=true;salvar();if(qid===id)desenhar()}catch(e){(p.qerr=p.qerr||{})[nf]=e.message||"bloqueado"}
+  if(qid===id)qrRender()}}
+function qrRender(){const p=R.paradas.find(x=>x.id===qid);if(!p)return;
+ $("qbody").innerHTML='<h2>QR dos volumes</h2><div class="mu" style="margin-bottom:8px">'+esc(endr(p))+'</div>'+p.nfs.map(nf=>{
+  const q=p.qr&&p.qr[nf],dc=p.dcs&&p.dcs[nf],vol=p.nv&&p.nv[nf];let c;
+  if(q)c='<div class="qrg">'+q.lista.map((x,i)=>`<div class="qrc" onclick="qrAbrirP('${nf}',${i})"><div class="qrt">${q.tot>6?"Código único":"Volume "+x.v+" de "+q.tot}</div>${QR.svg(x.c,150)}</div>`).join("")+'</div>'+(vol!=null&&vol!==q.tot?`<div class="av">⚠ o romaneio diz ${vol} volume(s), o sistema ${q.tot}</div>`:"");
+  else if((p.qerr||{})[nf])c=`<div class="av">Não consegui ler o sistema (${esc(p.qerr[nf])}). Cole o código de um volume:</div><input type="text" id="qp_${nf}" placeholder="Código do volume" style="margin-top:6px"><button class="b pri full" onclick="qrColar('${nf}')">Gerar</button>${dc?`<a class="b full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="${URLDC+dc}">Abrir no sistema</a>`:""}`;
+  else c='<div class="mu">Buscando no sistema…</div>';
+  return`<div class="tot"><b>Nota ${esc(nf)}</b>${vol!=null?" · "+vol+" volume"+(vol>1?"s":""):""}${c}</div>`}).join("")+'<button class="b full" onclick="qrFechaS()">Fechar</button>'}
+function qrColar(nf){const p=R.paradas.find(x=>x.id===qid),q=qrParse($("qp_"+nf).value);if(!q){toast("Código fora do padrão.");return}
+ p.qr=p.qr||{};p.qr[nf]={tot:q.tot,lista:q.lista};if(p.qerr)delete p.qerr[nf];salvar();qrRender()}
+function qrAbrirP(nf,i){const p=R.paradas.find(x=>x.id===qid),q=p.qr[nf];QL=q.lista;QT=q.tot;qrAbrir(i)}
+
+// ---------- QR dos volumes ----------
+let QL=[],QI=0,QT=0;
+function qrParse(c){c=String(c||"").replace(/\s+/g,"");const m=c.match(/^(.*)(\d{2})00(\d{2})$/);if(!m)return null;const tot=+m[3];
+ return{c,tot,m1:m[1],lista:tot>=1&&tot<=6?Array.from({length:tot},(_,i)=>({v:i+1,c:m[1]+String(i+1).padStart(2,"0")+"00"+m[3]})):[{v:+m[2],c}]}}
+function qrNota(c){if(!R)return null;for(const p of R.paradas)for(const nf of p.nfs)if(String(nf).length>=5&&c.includes(String(nf).padStart(10,"0")))return{p,nf};return null}
+function qrGerar(c0){const c=c0||$("qrin").value,q=qrParse(c);if(!q){toast("Código fora do padrão: precisa terminar com volume, 00 e total.");return}
+ $("qrin").value=q.c;QL=q.lista;QT=q.tot;const n=qrNota(q.c);
+ let info=q.tot>6?"Mais de 6 volumes: um QR só, com o código colado.":q.tot+" volume"+(q.tot>1?"s":"");
+ if(n){info="Nota "+n.nf+" · parada "+(n.p.n||"")+" · "+endr(n.p)+" · "+info;const v=n.p.nv&&n.p.nv[n.nf];if(v!=null&&v!==q.tot)info+=" ⚠ o romaneio diz "+v+" volume(s)"}
+ $("qrinfo").textContent=info;
+ $("qrout").innerHTML=QL.map((x,i)=>`<div class="qrc" onclick="qrAbrir(${i})"><div class="qrt">${q.tot>6?"Código único":"Volume "+x.v+" de "+q.tot}</div>${QR.svg(x.c,170)}</div>`).join("");
+ const h=ls("qrhist")||[],k=q.m1+"|"+q.tot;if(!h.some(z=>z.k===k)){h.unshift({k,c:q.c,nf:n?n.nf:null,tot:q.tot,addr:n?endr(n.p):""});ls("qrhist",h.slice(0,40))}
+ qrHist()}
+const QH=i=>(ls("qrhist")||[])[i].c;
+function qrHist(){const h=ls("qrhist")||[];$("qrhist").innerHTML=h.length?'<div class="mu" style="margin:14px 0 4px">Códigos de hoje (apagam quando você lê um novo romaneio)</div>'+h.map((z,i)=>`<button class="b full" style="text-align:left;margin-top:6px" onclick="qrGerar(QH(${i}))">${z.nf?"Nota "+z.nf+" · ":""}${z.tot} vol${z.addr?" · "+esc(z.addr):""}</button>`).join(""):""}
+function qrAbrir(i){QI=i;qrTela();$("qrfull").hidden=false;try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}}
+function qrTela(){const x=QL[QI];$("qrcap").textContent=QT>6?"Código único":"Volume "+x.v+" de "+QT;$("qrbig").innerHTML=QR.svg(x.c,Math.max(220,Math.min(innerWidth,innerHeight*0.62)-24))}
+function qrNav(d){QI=(QI+d+QL.length)%QL.length;qrTela()}
+function qrFecha(){$("qrfull").hidden=true}
+
+function desfazer(){if(!R.ant)return;const m={};R.paradas.forEach(p=>m[p.id]=p);R.paradas=R.ant.filter(i=>m[i]).map(i=>m[i]);R.ant=null;renumerar();salvar();desenhar();agendaKm(0);toast("Ordem anterior restaurada.")}
+function inverter(){const P=pend();if(P.length<2){toast("Nada para inverter.");return}
+ R.ant=R.paradas.map(p=>p.id);R.paradas=[...P.slice().reverse(),...feitos()];
+ renumerar();salvar();desenhar();scrollTo(0,0);agendaKm(0);toast("Ordem invertida. Toque em Desfazer para voltar.")}
+const posicao=()=>new Promise(r=>{if(!navigator.geolocation)return r(null);navigator.geolocation.getCurrentPosition(q=>r([q.coords.longitude,q.coords.latitude]),()=>r(null),{enableHighAccuracy:true,timeout:8000,maximumAge:30000})});
+async function reotimizar(){const P=pend(),F=feitos();toast("Pegando sua localização...");
+ let o=await posicao();
+ if(o)R.orig=o;else{R.orig=null;o=origem();toast("Sem localização. Usei a última parada visitada como partida.")}
+ const ant=R.paradas.map(p=>p.id);
+ try{R.paradas=[...(await ordenarPend(P,o)),...F]}catch(e){toast(e.message)}
+ renumerar();R.ant=ant;salvar();desenhar();agendaKm(0);scrollTo(0,0)}
+async function recalcular(){
+ const P=pend(),F=feitos();toast("Recalculando a rota...");
+ try{R.paradas=[...(await ordenarPend(P,origem())),...F]}catch(e){toast(e.message)}
+ R.ant=null;renumerar();salvar();desenhar();agendaKm(0)}
+async function urgente(id){
+ const P=pend(),u=P.find(p=>p.id===id);if(!u)return;
+ const resto=P.filter(p=>p.id!==id),f=feitos();let ord=resto;
+ R.ant=R.paradas.map(p=>p.id);toast("Reorganizando...");
+ try{if(!u.c)throw 0;ord=await ordenarPend(resto,u.c)}catch(e){toast("Não consegui recalcular. Urgente no topo, resto como estava.")}
+ R.paradas=[u,...ord,...f];renumerar();salvar();desenhar();scrollTo(0,0);agendaKm(0)}
+function remover(id){if(!confirm("Remover este endereço?"))return;
+ R.paradas=R.paradas.filter(p=>p.id!==id);delete R.st[id];if(R.conf)delete R.conf[id];
+ salvar();if(R.fase==="conf")desenharConf();else{desenhar();agendaKm(0)}}
+function inserir(p){
+ const maxn=Math.max(0,...R.paradas.map(x=>x.n||0))+1;
+ if(!p.c){p.n=maxn;return}
+ const P=R.paradas.filter(q=>q!==p&&!(R.st[q.id]||{}).s&&q.c),S=[origem(),...P.map(q=>q.c),R.fimC];
+ let bi=0,bc=1e18;for(let i=0;i<S.length-1;i++){const d=hav(S[i],p.c)+hav(p.c,S[i+1])-hav(S[i],S[i+1]);if(d<bc){bc=d;bi=i}}
+ R.paradas=R.paradas.filter(q=>q!==p);
+ const ref=bi>0?P[bi-1]:null,idx=ref?R.paradas.indexOf(ref)+1:(P.length?R.paradas.indexOf(P[0]):R.paradas.length);
+ R.paradas.splice(idx,0,p);p.n=maxn}
+
+// ---------- editar, adicionar ----------
+let md=null;
+function abrirSheet(tipo,id){md={tipo,id};const p=tipo==="edit"?R.paradas.find(x=>x.id===id):null,simples=tipo==="ini"||tipo==="fim";
+ $("sh_t").textContent={edit:"Editar endereço",add:"Adicionar endereço",ini:"Editar saída",fim:"Editar chegada"}[tipo];
+ $("l_rua").textContent=simples?"Endereço completo":"Rua";$("f_det").hidden=simples;$("f_add").hidden=tipo!=="add";
+ $("e_rua").value=simples?(tipo==="ini"?R.ini:R.fim):(p?p.rua:"");
+ $("e_num").value=p&&p.num!=="-"?p.num:"";$("e_com").value=p&&p.com!=="-"?p.com:"";$("e_bai").value=p?p.bai:"";$("e_cid").value=p?p.cid:"PORTO ALEGRE";
+ $("a_nfs").value="";$("a_vol").value=1;$("f_coord").hidden=simples;$("e_coord").value=p&&p.coord&&p.c?p.c[1].toFixed(6)+", "+p.c[0].toFixed(6):"";$("b_rem").hidden=tipo!=="edit";$("sheet").hidden=false}
+async function salvarSheet(){
+ const {tipo,id}=md,rua=$("e_rua").value.trim(),ct=($("e_coord").value||"").trim(),simples=tipo==="ini"||tipo==="fim";
+ if(!rua&&!ct){toast("Digite o endereço ou as coordenadas.");return}
+ let cc=null;if(ct&&!simples){cc=lerCoord(ct);if(!cc){toast("Não entendi as coordenadas ou o Plus Code.");return}}
+ $("sheet").hidden=true;toast("Procurando o endereço...");
+ try{
+  if(simples){
+   const c2=lerCoord(rua),x=c2?{c:c2}:md.c?{c:md.c}:await achar({rua,num:"-",cep:"",cid:""},chave());
+   if(!x){toast("Não achei esse endereço. Confira o texto.");return}
+   const nome=c2?"Ponto no mapa ("+c2[1].toFixed(5)+", "+c2[0].toFixed(5)+")":rua;
+   if(tipo==="ini"){R.ini=nome;R.iniC=x.c}else{R.fim=nome;R.fimC=x.c}
+   if(R.fase==="conf"){salvar();desenharConf();return}
+   await recalcular();return}
+  let p;
+  if(tipo==="add"){const nf=$("a_nfs").value.split(/[,\s]+/).filter(Boolean);
+   p={id:Math.max(-1,...R.paradas.map(q=>q.id))+1,nfs:nf.length?nf:["?"],v:+$("a_vol").value||1,nv:{},dcs:md.orfa&&nf[0]?{[nf[0]]:md.orfa}:{}};R.paradas.push(p)}
+  else p=R.paradas.find(q=>q.id===id);
+  Object.assign(p,{rua:rua||"Ponto no mapa",num:$("e_num").value.trim()||"-",com:$("e_com").value.trim()||"-",bai:$("e_bai").value.trim(),cid:$("e_cid").value.trim()||"PORTO ALEGRE",cep:""});limpar(p);
+  if(cc){p.c=cc;p.ap=0;p.coord=true;p.g=true}
+  else{p.coord=false;const x=md.c?{c:md.c,ap:md.ap}:await achar(p,chave());p.c=x?x.c:undefined;p.ap=x?x.ap:undefined;p.dica=x?x.dica:undefined;p.g=true;if(!x)toast("Não achei esse endereço no mapa.")}
+  if(md.orfa)R.orfas=(R.orfas||[]).filter(o=>o.dc!==md.orfa);
+  const dup=R.paradas.find(q=>igual(q,p)&&!(R.st[q.id]||{}).s);
+  if(dup&&confirm("Já existe a parada "+(dup.n||"")+" ("+endr(dup)+"). Juntar as duas numa só?")){juntar(dup,p);if(R.conf)R.conf[dup.id]=false}
+  if(R.fase==="conf"){if(R.paradas.includes(p))R.conf[p.id]=false;salvar();desenharConf();return}
+  if(tipo==="add"&&R.paradas.includes(p))inserir(p);
+  salvar();desenhar();agendaKm(0)
+ }catch(e){toast(e.message)}}
+
+// ---------- desenho da lista ----------
+const DEF=[{n:"Casa",t:"",c:null},{n:"Trabalho",t:"",c:null}];
+let DEST=ls("lugares")||DEF;
+const SV='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
+const SVGI=[SV+'<path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg>',SV+'<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 13h18"/></svg>'];
+const SGPS='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+function chipsFixos(tipo){const at=tipo==="fim"?R.fim:R.ini;
+ return DEST.map((d,i)=>d.c?`<button class="${at===d.t?"sel":""}" aria-label="${d.n}" title="${d.n}" onclick="escolherFixo('${tipo}',${i})">${SVGI[i]}</button>`:"").join("")+(tipo==="ini"?`<button aria-label="Minha localização" title="Minha localização" onclick="usarGps()">${SGPS}</button>`:"")}
+function desenharDest(){$("dest").innerHTML=chipsFixos("fim");$("dini").innerHTML=chipsFixos("ini")}
+async function escolherFixo(tipo,i){const d=DEST[i];
+ if(tipo==="fim"){if(R.fim===d.t)return;R.fim=d.t;R.fimC=d.c}else{if(R.ini===d.t)return;R.ini=d.t;R.iniC=d.c}
+ if(R.fase==="conf"){salvar();desenharConf();return}
+ await recalcular()}
+async function nomeGps(o){let t="Minha localização";
+ try{const j=await pedido("https://api.heigit.org/pelias/v1/reverse?api_key="+encodeURIComponent(chave())+"&point.lat="+o[1]+"&point.lon="+o[0]+"&size=1&layers=address,street",{},"endereço da localização");
+  const p=j.features&&j.features[0]&&j.features[0].properties;if(p)t="Minha localização: "+(p.name||"")+(p.neighbourhood?", "+p.neighbourhood:"")}catch(e){}
+ return t}
+async function usarGps(){toast("Pegando sua localização...");const o=await posicao();
+ if(!o){toast("Não consegui a localização. Escolha Casa ou Trabalho.");return}
+ R.ini=await nomeGps(o);R.iniC=o;R.orig=null;
+ if(R.fase==="conf"){salvar();desenharConf()}else await recalcular()}
+const chipsHome=id=>DEST.map((d,i)=>d.c?`<button type="button" aria-label="${d.n}" title="${d.n}" onclick="fixoHome('${id}',${i})">${SVGI[i]}</button>`:"").join("")+(id==="ini"?`<button type="button" aria-label="Minha localização" title="Minha localização" onclick="gpsHome()">${SGPS}</button>`:"");
+function fixoHome(id,i){const el=$(id),d=DEST[i];el.value=d.t;el.dataset.c=JSON.stringify(d.c);el.dataset.t=el.value}
+async function gpsHome(){toast("Pegando sua localização...");const o=await posicao();if(!o){toast("Não consegui a localização. Escolha Casa ou Trabalho.");return}
+ const el=$("ini");el.value=await nomeGps(o);el.dataset.c=JSON.stringify(o);el.dataset.t=el.value}
+function preencherLugares(){DEST.forEach((d,i)=>{$("lt"+i).value=d.t||"";$("lc"+i).value=d.c?d.c[1].toFixed(6)+", "+d.c[0].toFixed(6):""})}
+function salvarLugares(){const L=[0,1].map(i=>({n:i?"Trabalho":"Casa",t:$("lt"+i).value.trim(),c:lerCoord($("lc"+i).value)}));
+ if(L.some(d=>d.lc!==undefined)||L.some((d,i)=>$("lc"+i).value.trim()&&!d.c)){toast("Confira as coordenadas ou o Plus Code.");return}
+ DEST=L.map(d=>d.c&&!d.t?{...d,t:d.c[1].toFixed(6)+","+d.c[0].toFixed(6)}:d);ls("lugares",DEST);preencherLugares();$("hini").innerHTML=chipsHome("ini");$("hfim").innerHTML=chipsHome("fim");toast("Lugares salvos.")}
+const notasTxt=p=>{const n=p.nfs.length;return n+" nota"+(n>1?"s":"")+" ("+p.nfs.join(", ")+") · "+p.v+" volume"+(p.v!==1?"s":"")};
+const IC=(d,w)=>`<svg viewBox="0 0 24 24" width="${w||24}" height="${w||24}" fill="none" stroke="currentColor" stroke-width="${w?3:2.2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const SPIN=IC('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>');
+const SCK=IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>',26);
+const SFL=IC('<path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/>');
+const alerta=p=>!p.coord&&(!p.num||p.num==="-"||(p.g&&p.ap!==0));
+function linha(p,per,feito){const col=p.tipo==="coleta";
+ const fx=col&&p.per?'<i class="fx" style="background:linear-gradient(#e8820c 50%,#8ecdf0 50%)"></i>':col?'<i class="fx" style="background:var(--or)"></i>':p.per?'<i class="fx" style="background:var(--bb)"></i>':"";
+ const l2=notasTxt(p)+(p.per?' · <span class="per">PERECÍVEL</span>':"")+(col?' · <span class="col">COLETA</span>':"")+((per[p.id]||[]).length?" 🚶":"");
+ return `<div class="rw${fx?" tf":""}${feito?" feito":""}${alerta(p)&&!feito?" red":""}" id="c${p.id}" onclick="abrirDet(${p.id})">${fx}<div class="n">${p.n}</div>
+ <div class="ad"><b>${endr(p)}${alerta(p)?" ⚠":""}</b><div class="l2">${l2}</div></div>
+ <div class="bt"><button class="ib" aria-label="Abrir no Maps" onclick="event.stopPropagation();maps(${p.id})">${SPIN}</button>
+ <button class="ib ck${feito?" on":""}" aria-label="Visitado" onclick="event.stopPropagation();${feito?"":"visitar("+p.id+")"}">${SCK}</button></div></div>`}
+let dId=null;
+function abrirDet(id){dId=id;detDesenha();$("dsheet").hidden=false}
+function fechaDet(){$("dsheet").hidden=true;dId=null}
+function detDesenha(){const p=R.paradas.find(x=>x.id===dId);if(!p){fechaDet();return}
+ const s=R.st[p.id]||{},per=calcPerto(pend())[p.id]||[],feito=!!s.s;
+ const av=p.coord?"":!p.ap&&p.ap!==0?"Não encontrei no mapa. Conferir antes de ir.":p.dica?"⚠ "+p.dica:p.ap===2?"Local aproximado (achei só pelo CEP).":p.ap===1?"Número não localizado, rua encontrada.":"";
+ const pe=per.slice(0,2).map(x=>`<div class="perto">🚶 Perto da parada ${x.n} (${endr(x.q)}), a ${x.d} m</div>`).join("");
+ const seg=(f,ops,at)=>`<div class="seg2">${ops.map(([v,t])=>`<button class="${at===v?"sel":""}" onclick="${f}(${p.id},'${v}')">${t}</button>`).join("")}</div>`;
+ const topo=pend()[0];
+ $("dbody").innerHTML=`<div class="ch"><div class="n">${p.n}</div><div class="ad"><b>${endr(p)}</b><span class="mu">${p.bai||""} · ${p.cid}${p.com&&p.com!=="-"?" · "+p.com:""}</span></div><button class="ib" aria-label="Abrir no Maps" onclick="maps(${p.id})">${SPIN}</button></div>
+ ${pe}${av?`<div class="av">${av}</div>`:""}
+ ${feito?`<button class="b full" onclick="voltar(${p.id})">Voltar para a rota</button>`:""}
+ <button class="b full" onclick="qrParada(${p.id})">QR dos volumes</button>
+ <div class="lin"><span>Tipo</span>${seg("setTipo",[["entrega","Entrega"],["coleta","Coleta"]],p.tipo||"entrega")}</div>
+ <div class="lin"><span>Perecível</span>${seg("setPer",[["n","Não"],["s","Sim"]],p.per?"s":"n")}</div>
+ <div class="lin"><span>Ordem</span>${seg("setOrd",[["primeira","Primeira"],["auto","Auto"],["ultima","Última"]],p.ord||"auto")}</div>
+ <div class="tools" style="margin-top:14px"><button onclick="fechaDet();abrirSheet('edit',${p.id})">Editar</button><button onclick="fechaDet();remover(${p.id})">Remover</button></div>`}
+function setTipo(id,v){R.paradas.find(x=>x.id===id).tipo=v;salvar();desenhar();detDesenha()}
+function setPer(id,v){R.paradas.find(x=>x.id===id).per=v==="s";salvar();desenhar();detDesenha()}
+function voltar(id){desmarcar(id);fechaDet();toast("Voltou para a lista. Toque em Reotimizar rota para encaixar.")}
+function setOrd(id,v){R.paradas.find(x=>x.id===id).ord=v;fechaDet();recalcular()}
+function desenhar(){const P=pend(),per=calcPerto(P),tot=R.paradas.length,q=($("busca").value||"").trim(),nq=nz(q);
+ const ok=p=>!q||p.nfs.some(n=>String(n).includes(q))||nz(endr(p)+" "+(p.bai||"")).includes(nq);
+ const V=R.paradas.filter(p=>!(R.st[p.id]||{}).s||p.id in fade),F=feitos().filter(p=>!(p.id in fade)).sort((a,b)=>a.n-b.n).filter(ok);
+ $("falta").innerHTML=`<b>${P.length}</b> endereço${P.length!==1?"s":""} para entregar · ${tot} no total`;
+ $("pg").style.width=(tot?feitos().length/tot*100:0)+"%";
+ $("si").innerHTML=`<span><small>Saída</small>${R.ini}</span><button onclick="abrirSheet('ini')">Editar</button>`;
+ $("sf").innerHTML=`<div class="fl">${SFL}</div><div class="ad"><small>Chegada</small><b>${R.fim}</b></div><button class="ib wh" aria-label="Abrir a chegada no Maps" onclick="mapsFim()">${SPIN}</button><button class="ed" onclick="abrirSheet('fim')">Editar</button>`;
+ $("lista").innerHTML=V.filter(ok).map(p=>linha(p,per,p.id in fade)).join("")||`<div class="pt">${q?"Nada encontrado para essa busca.":"Todos os endereços foram visitados."}</div>`;
+ $("desf").hidden=!R.ant;
+ $("det").hidden=!F.length;$("sum").textContent="Concluídas ("+F.length+")";
+ $("feitos").innerHTML=F.map(p=>linha(p,{},true)).join("");
+ desenharDest();resumo();if(!$("vmapa").hidden)desenharMapa();if(dId)detDesenha()}
+
+// ---------- resumo e km ----------
+function resumo(){const P=pend(),vol=P.reduce((a,p)=>a+p.v,0);
+ $("res").innerHTML=`<div class="rs"><div><b>${R.km==null?"…":R.km.toFixed(1).replace(".",",")+" km"}</b><span>${R.kmEx||R.km==null?"até a chegada":"até a chegada (estimado)"}</span></div><div><b>${P.length}</b><span>paradas</span></div><div><b>${vol}</b><span>volumes</span></div></div>`}
+let kmT=0;
+function agendaKm(ms){clearTimeout(kmT);kmT=setTimeout(calcKm,ms===undefined?1500:ms)}
+async function calcKm(){
+ if(!R||!R.fimC)return;
+ const pts=[origem(),...pend().filter(p=>p.c).map(p=>p.c),R.fimC],k=pts.map(c=>c.join(",")).join("|");
+ if(R.kmk===k&&R.km!=null){resumo();return}
+ R.km=null;resumo();let km=null,ex=false;
+ try{if(pts.length<=50){const j=await pedido("https://api.heigit.org/openrouteservice/v2/directions/driving-car",{method:"POST",headers:{"Authorization":chave(),"Content-Type":"application/json"},body:JSON.stringify({coordinates:pts})},"cálculo de km");km=j.routes[0].summary.distance/1000;ex=true}}catch(e){}
+ if(km==null){km=0;for(let i=1;i<pts.length;i++)km+=hav(pts[i-1],pts[i])*1.3/1000}
+ R.km=km;R.kmEx=ex;R.kmk=k;salvar();resumo()}
+
+// ---------- mapa ----------
+let M=null,CAM=null;
+function desenharMapa(){
+ if(!M){M=L.map("mapa");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(M);CAM=L.layerGroup().addTo(M)}
+ M.invalidateSize();CAM.clearLayers();
+ const P=pend(),per=calcPerto(P),ll=c=>[c[1],c[0]],linha=[];
+ const ic=(t,cor,cl)=>L.divIcon({className:"",html:`<div class="mk ${cl||""}" style="background:${cor}">${t}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+ const pt=(c,t,cor,cl,html)=>L.marker(ll(c),{icon:ic(t,cor,cl)}).addTo(CAM).bindPopup(html);
+ const pop=(p,n)=>`<b>${n?n+". ":""}${endr(p)}</b><br>${p.bai||""}<br>${p.nfs.length} nota${p.nfs.length>1?"s":""} (${p.nfs.join(", ")}) · ${p.v} vol.<br><a href="#" onclick="maps(${p.id});return false">Abrir no Maps</a>`;
+ linha.push(ll(R.iniC));pt(R.iniC,"S","#444","","<b>Saída</b><br>"+R.ini);
+ P.forEach((p,i)=>{if(!p.c)return;linha.push(ll(p.c));pt(p.c,p.n,p.tipo==="coleta"?"#e8820c":p.per?"#3b9bd4":"#12356b",per[p.id]?"pt2":"",pop(p,p.n))});
+ linha.push(ll(R.fimC));pt(R.fimC,"C","#444","","<b>Chegada</b><br>"+R.fim);
+ 
+ L.polyline(linha,{color:"#12356b",weight:3,dashArray:"6 6"}).addTo(CAM);M.fitBounds(linha,{padding:[28,28]})}
+
+// ---------- sugestões ao digitar ----------
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pc=el=>{try{return el.dataset.c&&el.dataset.t===el.value?JSON.parse(el.dataset.c):null}catch(e){return null}};
+function ligarAuto(inp,pick){
+ const box=document.createElement("div");box.className="sug";box.hidden=true;inp.insertAdjacentElement("afterend",box);
+ let t=0,seq=0;
+ inp.addEventListener("input",()=>{clearTimeout(t);inp.dataset.c="";const q=inp.value.trim();if(q.length<4){box.hidden=true;return}
+  t=setTimeout(async()=>{const k=++seq;
+   try{const j=await pedido("https://api.heigit.org/pelias/v1/autocomplete?api_key="+encodeURIComponent(chave())+"&boundary.country=BR&layers=address,street&size=6&focus.point.lon=-51.2&focus.point.lat=-30.03&text="+encodeURIComponent(q),{},"sugestões");
+    if(k!==seq)return;const F=j.features||[];
+    box.innerHTML=F.map((f,i)=>{const p=f.properties;return `<button type="button" data-i="${i}">${esc(p.name)}<small>${esc([p.neighbourhood||p.borough||p.suburb,p.locality||p.localadmin||p.county].filter(Boolean).join(" · "))}</small></button>`}).join("");
+    box.hidden=!F.length;
+    box.onclick=e=>{const b=e.target.closest("button");if(!b)return;pick(F[b.dataset.i]);box.hidden=true}
+   }catch(e){box.hidden=true}},400)});
+ inp.addEventListener("blur",()=>setTimeout(()=>{box.hidden=true},300))}
+const rotulo=p=>(p.label||p.name||"").replace(/,?\s*Brazil$/i,"");
+function pickSheet(f){const p=f.properties,simples=md&&(md.tipo==="ini"||md.tipo==="fim");
+ md.c=f.geometry.coordinates;md.ap=p.housenumber?0:1;
+ if(simples)$("e_rua").value=rotulo(p);
+ else{$("e_rua").value=p.street||p.name;$("e_num").value=p.housenumber||"";$("e_bai").value=p.neighbourhood||p.borough||p.suburb||"";$("e_cid").value=p.locality||p.localadmin||$("e_cid").value||"PORTO ALEGRE"}}
+function pickHome(el,f){el.value=rotulo(f.properties);el.dataset.c=JSON.stringify(f.geometry.coordinates);el.dataset.t=el.value}
+ligarAuto($("e_rua"),pickSheet);ligarAuto($("ini"),f=>pickHome($("ini"),f));ligarAuto($("fim"),f=>pickHome($("fim"),f));
+["e_rua","e_num","e_bai","e_cid"].forEach(i=>$(i).addEventListener("input",()=>{if(md)md.c=null}));
+
+// ---------- backup ----------
+function backup(){if(!R){toast("Ainda não há rota.");return}const t=JSON.stringify(R);
+ try{navigator.clipboard.writeText(t).then(()=>toast("Backup copiado. Cole numa mensagem para guardar."),()=>prompt("Copie este texto:",t))}catch(e){prompt("Copie este texto:",t)}}
+function restaurar(){const t=prompt("Cole aqui o backup da rota:");if(!t)return;
+ try{const r=JSON.parse(t);if(!r.paradas||!r.st)throw 0;R=r;salvar();mostrar();toast("Rota restaurada.")}catch(e){toast("Backup inválido.")}}
+
+$("hini").innerHTML=chipsHome("ini");$("hfim").innerHTML=chipsHome("fim");
+["ini","fim"].forEach(id=>{const el=$(id),i=DEST.findIndex(d=>d.t&&d.t===el.value);if(i>=0){el.dataset.c=JSON.stringify(DEST[i].c);el.dataset.t=el.value}});
+preencherLugares();qrHist();
+if(R)mostrar();else $("home").hidden=false;
+</script></body></html>

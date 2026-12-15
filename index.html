@@ -808,7 +808,7 @@ function linha(p,per,feito){const col=p.tipo==="coleta";
  const fx=col&&p.per?'<i class="fx" style="background:linear-gradient(#e8820c 50%,#5eead4 50%)"></i>':col?'<i class="fx" style="background:var(--or)"></i>':p.per?'<i class="fx" style="background:var(--bb)"></i>':"";
  const l2=notasTxt(p)+apTag(p)+(p.per?'<span class="pill pv">PERECÍVEL</span>':"")+(col?'<span class="pill co">COLETA</span>':"")+((per[p.id]||[]).length?" 🚶":"");
  return `<div class="rw${fx?" tf":""}${feito?" feito":""}${alerta(p)&&!feito?" red":""}" id="c${p.id}" onclick="abrirDet(${p.id})">${fx}<div class="n">${p.n}</div>
- <div class="ad"><b>${endr(p)}${alerta(p)?" ⚠":""}</b><div class="l2">${l2}</div>${tomLinha(p)}</div>
+ <div class="ad"><b>${endr(p)}${alerta(p)?" ⚠":""}</b><div class="l2">${l2}</div></div>
  <div class="bt"><button class="ib" aria-label="Abrir no Maps" onclick="event.stopPropagation();maps(${p.id})">${SPIN}</button>
  <button class="ib ck${feito?" on":""}" aria-label="Visitado" onclick="event.stopPropagation();${feito?"":"visitar("+p.id+")"}">${SCK}</button></div></div>`}
 let dId=null;
